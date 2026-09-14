@@ -3,28 +3,25 @@ using UnityEngine;
 public class Pickup : MonoBehaviour
 {
     [Header("Effects")]
-    public GameObject particleEffectPrefab; // Assign particle system prefab in Inspector
+    public GameObject particleEffectPrefab;
 
     [Header("Motion Settings")]
-    public float rotationSpeed = 100f; // Rotation speed in degrees per second
-    public float bobbingAmount = 0.1f; // Amplitude of bobbing motion
-    public float bobbingSpeed = 1f; // Speed of bobbing motion
+    public float rotationSpeed = 100f;
+    public float bobbingAmount = 0.1f;
+    public float bobbingSpeed = 1f;
 
     private Vector3 startPosition;
     private float timer;
 
     void Start()
     {
-        // Remember the original position of the GameObject
         startPosition = transform.position;
     }
 
     void Update()
     {
-        // Rotate the object around its up axis
         transform.Rotate(Vector3.up, rotationSpeed * Time.deltaTime, Space.World);
 
-        // Create a bobbing motion up and down
         timer += Time.deltaTime * bobbingSpeed;
         float newY = startPosition.y + Mathf.Sin(timer) * bobbingAmount;
         transform.position = new Vector3(transform.position.x, newY, transform.position.z);
@@ -32,18 +29,20 @@ public class Pickup : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        // Check if the colliding object has the "Player" tag
-        if (other.CompareTag("Player"))
+        // Tenta obter o componente do jogador para saber qual Player pegou a estrela
+        if (other.TryGetComponent<StarterAssets.ThirdPersonController>(out var player))
         {
-            // Instantiate the particle effect
+            // 1. Envia a pontuação da estrela para o PlayerOM usando o ID do jogador
+            PlayerOM.AddCoin(player.PlayerID); // Se renomeou o método no PlayerOM, use AddStar(player.PlayerID)
+
+            // 2. Instancia o efeito de partículas
             if (particleEffectPrefab != null)
             {
                 Instantiate(particleEffectPrefab, transform.position, Quaternion.identity);
             }
 
-            // Destroy the star
+            // 3. Destrói a estrela
             Destroy(gameObject);
-
         }
     }
 }

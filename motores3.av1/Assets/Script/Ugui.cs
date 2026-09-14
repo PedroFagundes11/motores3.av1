@@ -7,7 +7,7 @@ public class Ugui : MonoBehaviour
     // Singleton para a interface
     public static Ugui Instance { get; private set; }
 
-    [Header("Contadores de Moedas (TextMeshPro)")]
+    [Header("Contadores de Pontos (TextMeshPro)")]
     [Tooltip("Texto no lado ESQUERDO para o Player 1")]
     public TextMeshProUGUI p1ScoreText;
 
@@ -20,7 +20,7 @@ public class Ugui : MonoBehaviour
     public Button restartButton;
 
     [Header("Regra de Vitória")]
-    [Tooltip("Meta de moedas para vencer (0 para jogo sem limite automático)")]
+    [Tooltip("Meta de estrelas para vencer (0 para jogo sem limite automático)")]
     public int targetScore = 10;
 
     private void Awake()
@@ -66,19 +66,19 @@ public class Ugui : MonoBehaviour
         AtualizarTextoMoedas(2, PlayerOM.GetCoins(2));
     }
 
-    private void AtualizarTextoMoedas(int playerID, int totalMoedas)
+    private void AtualizarTextoMoedas(int playerID, int totalEstrelas)
     {
         if (playerID == 1 && p1ScoreText != null)
         {
-            p1ScoreText.text = $"P1 Moedas: {totalMoedas}";
+            p1ScoreText.text = $"P1 Estrelas: {totalEstrelas}";
         }
         else if (playerID == 2 && p2ScoreText != null)
         {
-            p2ScoreText.text = $"P2 Moedas: {totalMoedas}";
+            p2ScoreText.text = $"P2 Estrelas: {totalEstrelas}";
         }
 
         // Verifica vitória se houver meta estabelecida
-        if (targetScore > 0 && totalMoedas >= targetScore)
+        if (targetScore > 0 && totalEstrelas >= targetScore)
         {
             PlayerOM.TriggerWin(playerID);
         }

@@ -117,8 +117,8 @@ namespace StarterAssets
 
             if (Keyboard.current != null)
             {
-                // Aplica o Scheme "Player1_scheme" ou "Player2_shceme" cadastrado no Input Actions
-                string schemeName = (PlayerID == 1) ? "Player1_scheme" : "Player2_shceme";
+                // Corrigido: Player2_Scheme com 'Sc'
+                string schemeName = (PlayerID == 1) ? "Player1_scheme" : "Player2_Scheme";
                 _playerInput.SwitchCurrentControlScheme(schemeName, Keyboard.current);
             }
         }
@@ -143,22 +143,14 @@ namespace StarterAssets
             SprintSpeed += SpeedBoostPerCoin;
         }
 
-        // --- COLETA DE MOEDAS E DESTRUIÇÃO DO OBJETO ---
-  private void OnTriggerEnter(Collider other)
-{
-    // Verifica se o objeto tocado é uma moeda (por Tag ou pelo Nome do objeto)
-    if (other.CompareTag("Coin") || other.gameObject.name.Contains("Coin"))
-    {
-        // 1. Aumenta a velocidade do jogador
-        ApplySpeedBoost();
-
-        // 2. Registra no PlayerOM (Isso dispara o evento que faz a UI/Ugui atualizar!)
-        PlayerOM.AddCoin(PlayerID);
-
-        // 3. Destrói a moeda do mapa
-        Destroy(other.gameObject);
-    }
-}
+        private void OnTriggerEnter(Collider other)
+        {
+            if (other.CompareTag("Coin") || other.gameObject.name.Contains("Coin"))
+            {
+                ApplySpeedBoost();
+                Destroy(other.gameObject);
+            }
+        }
 
         private void AssignAnimationIDs()
         {
