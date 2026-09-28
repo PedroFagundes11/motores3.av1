@@ -148,6 +148,10 @@ namespace StarterAssets
             if (other.CompareTag("Coin") || other.gameObject.name.Contains("Coin"))
             {
                 ApplySpeedBoost();
+
+                // Notifica o gerenciador global que este jogador coletou 1 moeda
+                PlayerOM.AddCoin(PlayerID);
+
                 Destroy(other.gameObject);
             }
         }

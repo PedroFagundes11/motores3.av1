@@ -4,15 +4,15 @@ using UnityEngine.UI;
 
 public class Ugui : MonoBehaviour
 {
-    // Singleton para a interface
     public static Ugui Instance { get; private set; }
 
-    [Header("Contadores de Pontos (TextMeshPro)")]
-    [Tooltip("Texto no lado ESQUERDO para o Player 1")]
-    public TextMeshProUGUI p1ScoreText;
+    [Header("Contadores de Estrelas (Vitória)")]
+    public TextMeshProUGUI p1StarText;
+    public TextMeshProUGUI p2StarText;
 
-    [Tooltip("Texto no lado DIREITO para o Player 2")]
-    public TextMeshProUGUI p2ScoreText;
+    [Header("Contadores de Moedas (Apenas Exibição)")]
+    public TextMeshProUGUI p1CoinText;
+    public TextMeshProUGUI p2CoinText;
 
     [Header("Painel de Vitória")]
     public GameObject winnerPanel;
@@ -20,7 +20,7 @@ public class Ugui : MonoBehaviour
     public Button restartButton;
 
     [Header("Regra de Vitória")]
-    [Tooltip("Meta de estrelas para vencer (0 para jogo sem limite automático)")]
+    [Tooltip("Meta de estrelas para vencer")]
     public int targetScore = 10;
 
     private void Awake()
@@ -35,68 +35,60 @@ public class Ugui : MonoBehaviour
             return;
         }
 
-        if (winnerPanel != null)
-        {
-            winnerPanel.SetActive(false);
-        }
-
-        if (restartButton != null)
-        {
-            restartButton.onClick.AddListener(OnRestartButtonClicked);
-        }
+        if (winnerPanel != null) winnerPanel.SetActive(false);
+        if (restartButton != null) restartButton.onClick.AddListener(OnRestartButtonClicked);
     }
 
     private void OnEnable()
     {
-        // Inscreve-se nos eventos da estrutura estática (Observer)
+        PlayerOM.OnStarCountChanged += AtualizarTextoEstrelas;
         PlayerOM.OnCoinCountChanged += AtualizarTextoMoedas;
         PlayerOM.OnPlayerWon += ExibirVencedor;
     }
 
     private void OnDisable()
     {
-        // Cancela inscrições ao desativar
+        PlayerOM.OnStarCountChanged -= AtualizarTextoEstrelas;
         PlayerOM.OnCoinCountChanged -= AtualizarTextoMoedas;
         PlayerOM.OnPlayerWon -= ExibirVencedor;
     }
 
     private void Start()
     {
+        AtualizarTextoEstrelas(1, PlayerOM.GetStars(1));
+        AtualizarTextoEstrelas(2, PlayerOM.GetStars(2));
         AtualizarTextoMoedas(1, PlayerOM.GetCoins(1));
         AtualizarTextoMoedas(2, PlayerOM.GetCoins(2));
     }
 
-    private void AtualizarTextoMoedas(int playerID, int totalEstrelas)
+    private void AtualizarTextoEstrelas(int playerID, int totalEstrelas)
     {
-        if (playerID == 1 && p1ScoreText != null)
-        {
-            p1ScoreText.text = $"P1 Estrelas: {totalEstrelas}";
-        }
-        else if (playerID == 2 && p2ScoreText != null)
-        {
-            p2ScoreText.text = $"P2 Estrelas: {totalEstrelas}";
-        }
+        if (playerID == 1 && p1StarText != null)
+            p1StarText.text = $"P1 Estrelas: {totalEstrelas}";
+        else if (playerID == 2 && p2StarText != null)
+            p2StarText.text = $"P2 Estrelas: {totalEstrelas}";
 
-        // Verifica vitória se houver meta estabelecida
+        // Apenas estrelas verificam a regra de vitória
         if (targetScore > 0 && totalEstrelas >= targetScore)
         {
             PlayerOM.TriggerWin(playerID);
         }
     }
 
+    private void AtualizarTextoMoedas(int playerID, int totalMoedas)
+    {
+        if (playerID == 1 && p1CoinText != null)
+            p1CoinText.text = $"P1 Moedas: {totalMoedas}";
+        else if (playerID == 2 && p2CoinText != null)
+            p2CoinText.text = $"P2 Moedas: {totalMoedas}";
+    }
+
     public void ExibirVencedor(int winnerPlayerID)
     {
-        if (winnerPanel != null)
-        {
-            winnerPanel.SetActive(true);
-        }
+        if (winnerPanel != null) winnerPanel.SetActive(true);
+        if (winnerText != null) winnerText.text = $"JOGADOR {winnerPlayerID} VENCEU!";
 
-        if (winnerText != null)
-        {
-            winnerText.text = $"JOGADOR {winnerPlayerID} VENCEU!";
-        }
-
-        Time.timeScale = 0f; // Pausa o jogo
+        Time.timeScale = 0f;
     }
 
     private void OnRestartButtonClicked()
