@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4d69b2da2e2b3cd459398443e13634b7, type: 3}
-  m_Name: Robo_Velocista
+  m_Name: Robo_Volei
   m_EditorClassIdentifier: Assembly-CSharp::RoboData
-  NomeRobo: Velocista
+  NomeRobo: Volei
   PrefabRobo: {fileID: 0}
-  EscalaTamanho: 0.85
-  MaterialCorPrimaria: {fileID: 2100000, guid: 8279c06d85f913b49800929445817aea, type: 2}
-  MaterialCorSecundaria: {fileID: 2100000, guid: aca982143ebe41a44acb5054de5fd532, type: 2}
-  VelocidadeInicial: 5.5
-  ForcaEmpurraoBase: 9
-  RaioEmpurrao: 3
-  TempoCooldownEmpurrao: 2.5
+  EscalaTamanho: 1.15
+  MaterialCorPrimaria: {fileID: 2100000, guid: d9d0740fac4537f4083d0b920abbf3fd, type: 2}
+  MaterialCorSecundaria: {fileID: 2100000, guid: 0762bd2ae7d5df54cbed88c1a0e241ac, type: 2}
+  VelocidadeInicial: 4
+  ForcaEmpurraoBase: 10
+  RaioEmpurrao: 5
+  TempoCooldownEmpurrao: 3.5

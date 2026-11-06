@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4d69b2da2e2b3cd459398443e13634b7, type: 3}
-  m_Name: "Rob\xF4_Equilibrado"
+  m_Name: "Rob\xF4_T\xEAnis"
   m_EditorClassIdentifier: Assembly-CSharp::RoboData
-  NomeRobo: Equilibrado
+  NomeRobo: "T\xEAnis"
   PrefabRobo: {fileID: 0}
-  EscalaTamanho: 1
+  EscalaTamanho: 0.8
   MaterialCorPrimaria: {fileID: 2100000, guid: d35869e348c18e648a823a346a338439, type: 2}
   MaterialCorSecundaria: {fileID: 2100000, guid: a89946282d63ea74cabe5d444608ff1c, type: 2}
-  VelocidadeInicial: 4
-  ForcaEmpurraoBase: 12
-  RaioEmpurrao: 3.5
-  TempoCooldownEmpurrao: 3
+  VelocidadeInicial: 7
+  ForcaEmpurraoBase: 5
+  RaioEmpurrao: 3
+  TempoCooldownEmpurrao: 1
