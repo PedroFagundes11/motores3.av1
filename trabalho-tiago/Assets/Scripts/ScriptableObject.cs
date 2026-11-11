@@ -7,10 +7,11 @@ public class RoboData : ScriptableObject
     public string NomeRobo = "Robô Padrão";
     public GameObject PrefabRobo; // O seu único prefab de robô
 
-    [Header("Diferenciação Visual")]
+    [Header("Diferenciação Visual & Esporte")]
+    public Sprite IconeBola; // Imagem da bola para exibir na UI da Seleção
+    public Texture2D TexturaBola; // Textura da bola para aplicar na malha 3D do robô
     public float EscalaTamanho = 1.0f; // Altera o tamanho visual (0.8 a 1.3)
-    public Material MaterialCorPrimaria;
-    public Material MaterialCorSecundaria; // Usado se os dois escolherem o mesmo robô
+    public Material MaterialBase; // Material padrão/base do robô
 
     [Header("Atributos de Gameplay")]
     public float VelocidadeInicial = 4.0f;

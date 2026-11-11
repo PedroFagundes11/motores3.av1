@@ -102,48 +102,50 @@ namespace StarterAssets
             }
         }
 
-        public void InicializarComRoboData(RoboData dados, bool usarCorSecundaria)
+     public void InicializarComRoboData(RoboData data, bool usarCorSecundaria)
+{
+    if (data == null) return;
+
+    // 1. Aplica Atributos de Gameplay
+    MoveSpeed = data.VelocidadeInicial;
+    SprintSpeed = data.VelocidadeInicial * 1.5f; // Proporção da velocidade de corrida
+    _forcaEmpurraoBase = data.ForcaEmpurraoBase;
+    _raioEmpurrao = data.RaioEmpurrao;
+    _tempoCooldownEmpurrao = data.TempoCooldownEmpurrao;
+
+    // 2. Aplica Escala de Tamanho do Robô
+    transform.localScale = Vector3.one * data.EscalaTamanho;
+
+    // 3. Aplica Material, Textura da Bola e Cor (Tintura para robô duplicado)
+    Renderer renderizador = GetComponentInChildren<Renderer>();
+
+    if (renderizador != null)
+    {
+        // Se houver um material base definido no RoboData, aplica primeiro
+        if (data.MaterialBase != null)
         {
-            if (dados == null) return;
-
-            DadosRobo = dados;
-            MoveSpeed = dados.VelocidadeInicial;
-            SprintSpeed = dados.VelocidadeInicial * 1.4f;
-            _forcaEmpurraoBase = dados.ForcaEmpurraoBase;
-            _raioEmpurrao = dados.RaioEmpurrao;
-            _tempoCooldownEmpurrao = dados.TempoCooldownEmpurrao;
-
-            // Aplica a escala de tamanho do robô
-            transform.localScale = Vector3.one * dados.EscalaTamanho;
-
-            // Escolhe o material
-            Material matAplicar = usarCorSecundaria ? dados.MaterialCorSecundaria : dados.MaterialCorPrimaria;
-
-            if (matAplicar != null)
-            {
-                // Procura todos os Renderers em todos os objetos filhos do robô
-                Renderer[] renderers = GetComponentsInChildren<Renderer>();
-
-                foreach (Renderer rend in renderers)
-                {
-                    // Ignora sistemas de partículas ou UI se existirem no personagem
-                    if (rend is ParticleSystemRenderer) continue;
-
-                    // Substitui todos os slots de material do renderer
-                    Material[] novosMateriais = new Material[rend.materials.Length];
-                    for (int i = 0; i < novosMateriais.Length; i++)
-                    {
-                        novosMateriais[i] = matAplicar;
-                    }
-                    rend.materials = novosMateriais;
-                }
-            }
-            else
-            {
-                Debug.LogWarning($"O RoboData '{dados.NomeRobo}' não tem Material atribuído!");
-            }
+            renderizador.material = new Material(data.MaterialBase);
         }
 
+        Material mat = renderizador.material;
+
+        // Aplica a textura da bola escolhida
+        if (data.TexturaBola != null)
+        {
+            mat.mainTexture = data.TexturaBola;
+        }
+
+        // Se ambos escolherem o mesmo robô, tinge de tom avermelhado mantendo o desenho da bola
+        if (usarCorSecundaria)
+        {
+            mat.color = new Color(1f, 0.45f, 0.45f, 1f); 
+        }
+        else
+        {
+            mat.color = Color.white; // Mantém a cor e textura originais
+        }
+    }
+}   
         private void Update()
         {
             _hasAnimator = TryGetComponent(out _animator);

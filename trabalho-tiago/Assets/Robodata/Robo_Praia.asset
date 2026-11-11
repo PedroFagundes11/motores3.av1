@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoboData
   NomeRobo: Bola de Praia
   PrefabRobo: {fileID: 0}
+  IconeBola: {fileID: -2071558646, guid: 58b1254b797e205499c42180db912fdf, type: 3}
+  TexturaBola: {fileID: 2800000, guid: 58b1254b797e205499c42180db912fdf, type: 3}
   EscalaTamanho: 1.25
-  MaterialCorPrimaria: {fileID: 2100000, guid: 8279c06d85f913b49800929445817aea, type: 2}
-  MaterialCorSecundaria: {fileID: 2100000, guid: aca982143ebe41a44acb5054de5fd532, type: 2}
+  MaterialBase: {fileID: 2100000, guid: d76976cc6c914f446864f2327695f00e, type: 2}
   VelocidadeInicial: 4
   ForcaEmpurraoBase: 9
   RaioEmpurrao: 3
