@@ -12,6 +12,9 @@ public class RoboData : ScriptableObject
     public Texture2D TexturaBola; // Textura da bola para aplicar na malha 3D do robô
     public float EscalaTamanho = 1.0f; // Altera o tamanho visual (0.8 a 1.3)
     public Material MaterialBase; // Material padrão/base do robô
+    
+    [Tooltip("Cor aplicada ao robô do P2 caso ambos escolham o mesmo esporte.")]
+    public Color CorDuplicado = new Color(1f, 0.45f, 0.45f, 1f); // Cor por defeito (vermelho)
 
     [Header("Atributos de Gameplay")]
     public float VelocidadeInicial = 4.0f;

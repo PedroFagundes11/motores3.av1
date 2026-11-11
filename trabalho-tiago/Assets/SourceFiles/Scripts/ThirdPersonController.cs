@@ -102,50 +102,51 @@ namespace StarterAssets
             }
         }
 
-     public void InicializarComRoboData(RoboData data, bool usarCorSecundaria)
-{
-    if (data == null) return;
-
-    // 1. Aplica Atributos de Gameplay
-    MoveSpeed = data.VelocidadeInicial;
-    SprintSpeed = data.VelocidadeInicial * 1.5f; // Proporção da velocidade de corrida
-    _forcaEmpurraoBase = data.ForcaEmpurraoBase;
-    _raioEmpurrao = data.RaioEmpurrao;
-    _tempoCooldownEmpurrao = data.TempoCooldownEmpurrao;
-
-    // 2. Aplica Escala de Tamanho do Robô
-    transform.localScale = Vector3.one * data.EscalaTamanho;
-
-    // 3. Aplica Material, Textura da Bola e Cor (Tintura para robô duplicado)
-    Renderer renderizador = GetComponentInChildren<Renderer>();
-
-    if (renderizador != null)
-    {
-        // Se houver um material base definido no RoboData, aplica primeiro
-        if (data.MaterialBase != null)
+        public void InicializarComRoboData(RoboData data, bool usarCorSecundaria)
         {
-            renderizador.material = new Material(data.MaterialBase);
+            if (data == null) return;
+
+            // 1. Aplica Atributos de Gameplay
+            MoveSpeed = data.VelocidadeInicial;
+            SprintSpeed = data.VelocidadeInicial * 1.5f; // Proporção da velocidade de corrida
+            _forcaEmpurraoBase = data.ForcaEmpurraoBase;
+            _raioEmpurrao = data.RaioEmpurrao;
+            _tempoCooldownEmpurrao = data.TempoCooldownEmpurrao;
+
+            // 2. Aplica Escala de Tamanho do Robô
+            transform.localScale = Vector3.one * data.EscalaTamanho;
+
+            // 3. Aplica Material, Textura da Bola e Cor de Diferenciação
+            Renderer renderizador = GetComponentInChildren<Renderer>();
+
+            if (renderizador != null)
+            {
+                // Se houver um material base definido no RoboData, aplica primeiro
+                if (data.MaterialBase != null)
+                {
+                    renderizador.material = new Material(data.MaterialBase);
+                }
+
+                Material mat = renderizador.material;
+
+                // Aplica a textura da bola escolhida
+                if (data.TexturaBola != null)
+                {
+                    mat.mainTexture = data.TexturaBola;
+                }
+
+                // Se ambos escolherem o mesmo robô, aplica a cor definida no ScriptableObject
+                if (usarCorSecundaria)
+                {
+                    mat.color = data.CorDuplicado;
+                }
+                else
+                {
+                    mat.color = Color.white; // Mantém a cor e textura originais
+                }
+            }
         }
 
-        Material mat = renderizador.material;
-
-        // Aplica a textura da bola escolhida
-        if (data.TexturaBola != null)
-        {
-            mat.mainTexture = data.TexturaBola;
-        }
-
-        // Se ambos escolherem o mesmo robô, tinge de tom avermelhado mantendo o desenho da bola
-        if (usarCorSecundaria)
-        {
-            mat.color = new Color(1f, 0.45f, 0.45f, 1f); 
-        }
-        else
-        {
-            mat.color = Color.white; // Mantém a cor e textura originais
-        }
-    }
-}   
         private void Update()
         {
             _hasAnimator = TryGetComponent(out _animator);

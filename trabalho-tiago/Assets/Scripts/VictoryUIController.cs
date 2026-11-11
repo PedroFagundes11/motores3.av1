@@ -22,10 +22,10 @@ public class VictoryUIController : MonoBehaviour
         string nomeRobo = PlayerOM.UltimoRoboVencedorNome;
 
         if (textoVencedor != null)
-            textoVencedor.text = $"Lutador {vencedorID} levará o cinturão";
+            textoVencedor.text = $"Bola {vencedorID} levará o cinturão";
 
         if (textoRoboVencedor != null)
-            textoRoboVencedor.text = $"Lutador Utilizado: {nomeRobo}";
+            textoRoboVencedor.text = $"Bola escolhida: {nomeRobo}";
     }
 
     private void Update()
