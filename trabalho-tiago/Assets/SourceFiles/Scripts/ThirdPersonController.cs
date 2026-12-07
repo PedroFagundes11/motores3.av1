@@ -41,6 +41,8 @@ namespace StarterAssets
         // Atributos dinâmicos do Robô
         public float MoveSpeed { get; private set; } = 4.0f;
         public float SprintSpeed { get; private set; } = 6.0f;
+        private float _moveSpeedInicial = 4.0f;
+        private float _sprintSpeedInicial = 6.0f;
         private float _forcaEmpurraoBase = 12.0f;
         private float _raioEmpurrao = 3.5f;
         private float _tempoCooldownEmpurrao = 3.0f;
@@ -73,6 +75,16 @@ namespace StarterAssets
 
         private bool _hasAnimator;
 
+        private void OnEnable()
+        {
+            PlayerOM.OnScoreUpdated += VerificarResetVelocidade;
+        }
+
+        private void OnDisable()
+        {
+            PlayerOM.OnScoreUpdated -= VerificarResetVelocidade;
+        }
+
         private void Start()
         {
             _hasAnimator = TryGetComponent(out _animator);
@@ -95,6 +107,10 @@ namespace StarterAssets
                 playerCameraTransform = Camera.main.transform;
             }
 
+            // Salva o padrão antes de carregar o RoboData (caso não tenha RoboData)
+            _moveSpeedInicial = MoveSpeed;
+            _sprintSpeedInicial = SprintSpeed;
+
             // Caso o robô já tenha um RoboData atribuído diretamente no Inspector
             if (DadosRobo != null)
             {
@@ -106,9 +122,12 @@ namespace StarterAssets
         {
             if (data == null) return;
 
-            // 1. Aplica Atributos de Gameplay
-            MoveSpeed = data.VelocidadeInicial;
-            SprintSpeed = data.VelocidadeInicial * 1.5f; // Proporção da velocidade de corrida
+            // 1. Aplica e salva os atributos base de Gameplay
+            _moveSpeedInicial = data.VelocidadeInicial;
+            _sprintSpeedInicial = data.VelocidadeInicial * 1.5f;
+
+            MoveSpeed = _moveSpeedInicial;
+            SprintSpeed = _sprintSpeedInicial;
             _forcaEmpurraoBase = data.ForcaEmpurraoBase;
             _raioEmpurrao = data.RaioEmpurrao;
             _tempoCooldownEmpurrao = data.TempoCooldownEmpurrao;
@@ -121,7 +140,6 @@ namespace StarterAssets
 
             if (renderizador != null)
             {
-                // Se houver um material base definido no RoboData, aplica primeiro
                 if (data.MaterialBase != null)
                 {
                     renderizador.material = new Material(data.MaterialBase);
@@ -129,20 +147,18 @@ namespace StarterAssets
 
                 Material mat = renderizador.material;
 
-                // Aplica a textura da bola escolhida
                 if (data.TexturaBola != null)
                 {
                     mat.mainTexture = data.TexturaBola;
                 }
 
-                // Se ambos escolherem o mesmo robô, aplica a cor definida no ScriptableObject
                 if (usarCorSecundaria)
                 {
                     mat.color = data.CorDuplicado;
                 }
                 else
                 {
-                    mat.color = Color.white; // Mantém a cor e textura originais
+                    mat.color = Color.white;
                 }
             }
         }
@@ -176,7 +192,6 @@ namespace StarterAssets
             _podeEmpurrar = false;
             _timerCooldown = _tempoCooldownEmpurrao;
 
-            // Encontra robôs atingíveis dentro do raio
             Collider[] hits = Physics.OverlapSphere(transform.position, _raioEmpurrao);
             foreach (Collider hit in hits)
             {
@@ -186,18 +201,12 @@ namespace StarterAssets
                 if (oponente != null && oponente != this)
                 {
                     float distancia = Vector3.Distance(transform.position, oponente.transform.position);
-
-                    // Quanto mais perto, maior a proporção da força (0.0 a 1.0)
                     float fatorProximidade = Mathf.Clamp01(1.0f - (distancia / _raioEmpurrao));
 
-                    // Força Total = (Base + Bônus de Moedas) * Proximidade
                     int moedasColetadas = PlayerOM.GetCoins(PlayerID);
                     float forcaTotal = (_forcaEmpurraoBase + (moedasColetadas * ForceBoostPerCoin)) * fatorProximidade;
 
-                    // Vetor de arremesso em arco: Frente do Robô + Direção para Cima
                     Vector3 direcaoArco = (transform.forward + Vector3.up * 0.8f).normalized;
-
-                    // Aplica o empurrão no oponente
                     oponente.ReceberEmpurrao(direcaoArco * forcaTotal);
                 }
             }
@@ -206,7 +215,7 @@ namespace StarterAssets
         public void ReceberEmpurrao(Vector3 vetorForca)
         {
             _impactoExterno += vetorForca;
-            _verticalVelocity = vetorForca.y; // Eleva o jogador verticalmente
+            _verticalVelocity = vetorForca.y;
         }
 
         private void ProcessarCooldown()
@@ -242,6 +251,16 @@ namespace StarterAssets
         public void ApplySpeedBoost()
         {
             ColetarMoeda();
+        }
+
+        private void VerificarResetVelocidade()
+        {
+            // Quando o round recomeça, PlayerOM zera as moedas; a velocidade volta ao inicial
+            if (PlayerOM.GetCoins(PlayerID) == 0)
+            {
+                MoveSpeed = _moveSpeedInicial;
+                SprintSpeed = _sprintSpeedInicial;
+            }
         }
 
         private void Move()
@@ -282,7 +301,6 @@ namespace StarterAssets
 
             Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
 
-            // Dissipação gradual da força do empurrão recebido
             if (_impactoExterno.magnitude > 0.2f)
             {
                 _impactoExterno = Vector3.Lerp(_impactoExterno, Vector3.zero, Time.deltaTime * 5f);
